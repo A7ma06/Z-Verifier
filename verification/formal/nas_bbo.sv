@@ -1,8 +1,8 @@
-// An arbitrary price threshold checks both extrema without duplicating the scan.
+// Check the running extrema after each slot so a wrong intermediate value
+// cannot be hidden by a better price later in the scan.
 module nas_bbo #(parameter integer DEPTH = 16) (input logic clk);
     (* anyseq *) logic rst, start, valid, side;
     (* anyseq *) logic [31:0] price;
-    (* anyconst *) logic [31:0] threshold;
     wire [$clog2(DEPTH)-1:0] addr;
     wire [31:0] bid, ask;
     wire bid_valid, ask_valid, done;
@@ -16,7 +16,6 @@ module nas_bbo #(parameter integer DEPTH = 16) (input logic clk);
 
     logic seen = 0;
     logic [$clog2(DEPTH+2)-1:0] phase;
-    logic has_bid, has_ask, high_bid, low_ask;
 
     // Phase 0 accepts a request, phases 1..DEPTH sample one entry each.
     always @(posedge clk) begin
@@ -29,32 +28,32 @@ module nas_bbo #(parameter integer DEPTH = 16) (input logic clk);
             if (phase > 0 && phase <= DEPTH) begin
                 scan_order: assert(addr == phase - 1);
             end
-            if (phase == DEPTH+1) begin
-                presence: assert({bid_valid,ask_valid} == {has_bid,has_ask});
-                max_bid: assert(!has_bid || ((bid >= threshold) == high_bid));
-                min_ask: assert(!has_ask || ((ask <= threshold) == low_ask));
-                two_sides: cover(has_bid && has_ask);
-                empty: cover(!has_bid && !has_ask);
+            if (phase == 1) begin
+                empty_start: assert(!bid_valid && !ask_valid && bid == 0 && ask == '1);
             end
+            if (phase > 1) begin
+                // A winning quote must be one of the two candidates and at
+                // least as competitive as either. A miss leaves it unchanged.
+                if ($past(valid && side)) begin
+                    bid_set: assert(bid_valid);
+                    bid_member: assert(bid == $past(bid) || bid == $past(price));
+                    bid_max: assert(bid >= $past(bid) && bid >= $past(price));
+                end else begin
+                    bid_hold: assert({bid_valid,bid} == $past({bid_valid,bid}));
+                end
+                if ($past(valid && !side)) begin
+                    ask_set: assert(ask_valid);
+                    ask_member: assert(ask == $past(ask) || ask == $past(price));
+                    ask_min: assert(ask <= $past(ask) && ask <= $past(price));
+                end else begin
+                    ask_hold: assert({ask_valid,ask} == $past({ask_valid,ask}));
+                end
+            end
+            two_sides: cover(done && bid_valid && ask_valid);
+            empty_scan: cover(done && !bid_valid && !ask_valid);
         end
-        if (rst || phase == 0) begin
-            phase <= !rst && start;
-            has_bid <= 0;
-            has_ask <= 0;
-            high_bid <= 0;
-            low_ask <= 0;
-        end else if (phase == DEPTH+1) begin
-            phase <= 0;
-        end else begin
-            phase <= phase + 1'b1;
-            if (valid && side) begin
-                has_bid <= 1;
-                high_bid <= high_bid || price >= threshold;
-            end
-            if (valid && !side) begin
-                has_ask <= 1;
-                low_ask <= low_ask || price <= threshold;
-            end
-        end
+        if (rst || phase == DEPTH+1) phase <= 0;
+        else if (phase == 0) phase <= start;
+        else phase <= phase + 1'b1;
     end
 endmodule

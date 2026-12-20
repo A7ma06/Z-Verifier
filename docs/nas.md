@@ -22,6 +22,6 @@ This equivalence check covers binary field wiring. Simulation checks the valid s
 
 ## Scanner
 
-The [N01 harness](../verification/formal/nas_bbo.sv) checks the address sequence, completion cycle, quote validity and both extrema. For an arbitrary threshold, the best bid reaches that threshold exactly when at least one valid bid reaches it. The ask check reverses the comparison.
+The [N01 harness](../verification/formal/nas_bbo.sv) checks the address sequence, completion cycle, quote validity and both extrema. After each valid bid the result must equal either the previous best bid or the incoming price and be at least as high as both. Asks follow the inverse rule. An invalid entry must leave both quotes unchanged. This also catches errors hidden by a better price later in the scan.
 
 The [bounded job](../configs/nas.json) runs for 22 steps with a first-cycle reset and arbitrary scanner inputs. A separate cover job exercises both an empty scan and a two-sided scan. These jobs concern the scanner alone. The complete order book results above come from simulation.

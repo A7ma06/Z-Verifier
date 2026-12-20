@@ -37,16 +37,13 @@ jobs:
       - name: NAS-Eng1ne order book and scanner
         if: matrix.target == 'nas'
         run: |
-          python3 scripts/fetch_nas.py
-          if ! iverilog -g2012 -s market_top -tnull hw/nas/*.sv; then
-            echo "Using the distribution build of Icarus for the pinned NAS revision."
-          fi
+          # This revision uses IDLE before its enum declaration. Icarus 12 accepts it.
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends iverilog
           mkdir -p "$RUNNER_TEMP/icarus"
           ln -s /usr/bin/iverilog /usr/bin/vvp "$RUNNER_TEMP/icarus/"
           export PATH="$RUNNER_TEMP/icarus:$PATH"
-          iverilog -V
+          iverilog -V | head -1 || true
           make nas
       - name: Show failed build and test logs
         if: failure()
