@@ -11,6 +11,10 @@ permissions:
 
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [check, nas]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -22,12 +26,33 @@ jobs:
           python-version: '3.12'
       - uses: YosysHQ/setup-oss-cad-suite@c7845bc0d335c8076aa22047e85972caa8a916df # v4
         with:
+          version: '2026-12-19'
           github-token: ${{ github.token }}
       - run: python3 -m pip install cocotb==2.1.0
       - name: Bounded properties and simulation regression
+        if: matrix.target == 'check'
         env:
           SIM: icarus
         run: make check
       - name: NAS-Eng1ne order book and scanner
-        if: success() || failure()
-        run: make nas
+        if: matrix.target == 'nas'
+        run: |
+          python3 scripts/fetch_nas.py
+          if ! iverilog -g2012 -s market_top -tnull hw/nas/*.sv; then
+            echo "Using the distribution build of Icarus for the pinned NAS revision."
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends iverilog
+          mkdir -p "$RUNNER_TEMP/icarus"
+          ln -s /usr/bin/iverilog /usr/bin/vvp "$RUNNER_TEMP/icarus/"
+          export PATH="$RUNNER_TEMP/icarus:$PATH"
+          iverilog -V
+          make nas
+      - name: Show failed build and test logs
+        if: failure()
+        run: |
+          find results/sim -name build.log -size +0 -exec tail -n 40 {} \; 2>/dev/null || true
+          find results/sim -name 'test*.log' -printf '%T@ %p\n' 2>/dev/null |
+            sort -rn | head -1 | cut -d' ' -f2- | xargs -r tail -n 45
+          find results/runs -name sby.log -printf '%T@ %p\n' 2>/dev/null |
+            sort -rn | head -1 | cut -d' ' -f2- | xargs -r tail -n 45

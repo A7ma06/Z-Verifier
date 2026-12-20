@@ -1,6 +1,6 @@
 # NAS-Eng1ne verification
 
-Run `make nas` from the repo root with Python 3.12, cocotb 2.1.0 and OSS CAD Suite. The first run downloads five RTL files from [NAS-Eng1ne at 4706a165b6](https://github.com/A7ma06/FPGA-market-engine/tree/4706a165b656040813255bd9eb2e6a0e76d2b650/hw/rtl). The fetch script checks the Git blob IDs before use.
+Run `make nas` from the repo root with Python 3.12, cocotb 2.1.0, Icarus Verilog 12 and OSS CAD Suite. Put Icarus 12 first on your path for the parser netlist check. The first run downloads five RTL files from [NAS-Eng1ne at 4706a165b6](https://github.com/A7ma06/FPGA-market-engine/tree/4706a165b656040813255bd9eb2e6a0e76d2b650/hw/rtl). The fetch script checks the Git blob IDs before use.
 
 ## Order book
 
