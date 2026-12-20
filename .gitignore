@@ -1,0 +1,26 @@
+# Local Python and simulator files
+.venv/
+__pycache__/
+*.py[cod]
+sim_build/
+*.vcd
+*.fst
+results/sim/
+results/runs/
+verification/formal/fifo/
+verification/formal/fifo_*/
+
+# Vivado
+.Xil/
+*.jou
+*.log
+*.bit
+*.ltx
+*.dcp
+clockInfo.txt
+results/vivado/
+results/board/bug?_ram?/
+
+# Local exports
+docs/ProofForge_board_results/
+docs/ProofForge_board_results.zip
