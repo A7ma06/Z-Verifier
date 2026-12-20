@@ -1,0 +1,63 @@
+{
+  "label": "bug1_ram1_hold",
+  "port": "COM3",
+  "mode": "hold",
+  "bitstream": {
+    "bug": 1,
+    "ram": 1
+  },
+  "hazard": {
+    "decisions": [
+      1,
+      1,
+      1
+    ],
+    "expected": [
+      1,
+      1,
+      0
+    ],
+    "mismatches": [
+      {
+        "index": 2,
+        "sent": [
+          650,
+          50,
+          2
+        ],
+        "board": [
+          650,
+          50,
+          2,
+          1
+        ],
+        "model": 0
+      }
+    ]
+  },
+  "scene": {
+    "fragments": 5339,
+    "passes": 4077,
+    "mismatches": 1,
+    "first_mismatches": [
+      {
+        "index": 5338,
+        "sent": [
+          650,
+          50,
+          2
+        ],
+        "board": [
+          650,
+          50,
+          2,
+          1
+        ],
+        "model": 0
+      }
+    ],
+    "pixels_differ": 1,
+    "seconds": 21.34
+  },
+  "overrun": 0
+}

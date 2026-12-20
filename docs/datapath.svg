@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 242" width="960" height="242" role="img" aria-labelledby="title desc">
+  <title id="title">Z-Guard data path</title>
+  <desc id="desc">The FIFO supplies fragments to a depth comparison stage. A passing response writes the depth buffer. Forwarding supplies that depth to a simultaneous load at the same address.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b3c5d6"/></marker>
+    <marker id="red" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ff7065"/></marker>
+  </defs>
+  <rect width="960" height="242" rx="8" fill="#10151c"/>
+  <g fill="#1a2530" stroke="#678095" stroke-width="1.5">
+    <rect x="142" y="85" width="155" height="70" rx="4"/>
+    <rect x="382" y="85" width="158" height="70" rx="4"/>
+    <rect x="624" y="85" width="166" height="70" rx="4"/>
+    <rect x="382" y="181" width="408" height="42" rx="4"/>
+  </g>
+  <g fill="none" stroke="#b3c5d6" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M32 120H141"/><path d="M297 120H381"/><path d="M540 120H623"/><path d="M790 120H927"/>
+    <path d="M707 155V180"/><path d="M461 181V156"/>
+  </g>
+  <path d="M707 85V48H461V84" fill="none" stroke="#ff7065" stroke-width="2.5" marker-end="url(#red)"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="600">
+    <text x="219" y="116">FIFO</text><text x="461" y="116">Load</text><text x="707" y="116">Depth test</text>
+    <text x="585" y="33" font-size="17" fill="#ff877e">Same-pixel forwarding</text>
+    <g font-weight="400" font-size="16" fill="#c6d3e0">
+      <text x="219" y="139">4 entries</text><text x="461" y="139">Select old depth</text><text x="707" y="139">z &lt; old depth</text>
+      <text x="85" y="108">Fragment</text><text x="859" y="108">Response</text>
+      <text x="586" y="208" font-size="18">Depth buffer  ·  4,096 × 16 bits</text>
+      <text x="423" y="173" font-size="14">Read</text><text x="759" y="173" font-size="14">Commit</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+{
+    "name": "study",
+    "base": "configs/zguard.json",
+    "sizes": [2, 4, 8], "zw": 4, "tw": 2,
+    "checkers": ["ZA", "ZB"],
+    "extra_checkers": ["ZC"],
+    "variants": ["clean", "stale", "tie", "alias"],
+    "depth": 40, "timeout_s": 60, "repeats": 3,
+    "proof": {"depth": 4, "repeats": 3}
+}

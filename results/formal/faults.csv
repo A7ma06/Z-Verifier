@@ -1,0 +1,88 @@
+check,title,variant,depth,expected,outcome,failed,step,elapsed_s,reproduced
+F01,Count,clean,16,pass,bounded_pass,,,1.307,
+F01,Count,rd_on_ready,16,,bounded_pass,,,1.207,
+F01,Count,push_full,16,fail,assert_fail,f01_ready,6,1.105,True
+F01,Count,skip_wrap,16,,bounded_pass,,,1.206,
+F01,Count,rd_on_valid,16,,bounded_pass,,,1.256,
+F02,Order,clean,16,pass,bounded_pass,,,24.879,
+F02,Order,rd_on_ready,16,fail,assert_fail,f02_order.order_head,3,1.256,True
+F02,Order,push_full,16,,assert_fail,f02_order.order_head,7,1.306,True
+F02,Order,skip_wrap,16,fail,assert_fail,f02_order.order_head,7,1.357,True
+F02,Order,rd_on_valid,16,,assert_fail,f02_order.order_head,4,1.256,True
+F03,Hold,clean,16,pass,bounded_pass,,,1.708,
+F03,Hold,rd_on_ready,16,,assert_fail,f03_out.hold_data,4,1.155,True
+F03,Hold,push_full,16,,assert_fail,f03_out.hold_data,7,1.306,True
+F03,Hold,skip_wrap,16,,assert_fail,f03_out.hold_data,8,1.307,True
+F03,Hold,rd_on_valid,16,fail,assert_fail,f03_out.hold_data,4,1.105,True
+Z01,Depth,clean,20,pass,bounded_pass,,,2.462,
+Z01,Depth,stale,20,fail,assert_fail,z01_depth,8,1.306,True
+Z01,Depth,tie,20,fail,assert_fail,z01_depth,7,1.357,True
+Z01,Depth,alias,20,fail,assert_fail,z01_depth,8,1.306,True
+Z01,Depth,stall_write,20,,bounded_pass,,,3.266,
+Z01,Depth,wrong_addr,20,,assert_fail,z01_depth,8,1.357,True
+Z01,Depth,broad_bypass,20,fail,assert_fail,z01_depth,8,1.306,True
+Z01,Depth,keep_valid,20,,assert_fail,z01_depth,7,1.307,False
+Z02,Write,clean,20,pass,bounded_pass,,,1.256,
+Z02,Write,stale,20,,bounded_pass,,,1.308,
+Z02,Write,tie,20,,bounded_pass,,,1.356,
+Z02,Write,alias,20,,assert_fail,z02_where,7,1.309,True
+Z02,Write,stall_write,20,fail,assert_fail,z02_when,7,1.306,True
+Z02,Write,wrong_addr,20,fail,assert_fail,z02_where,7,1.256,True
+Z02,Write,broad_bypass,20,,bounded_pass,,,1.306,
+Z02,Write,keep_valid,20,,bounded_pass,,,1.257,
+Z03,Bypass,clean,20,pass,bounded_pass,,,1.407,
+Z03,Bypass,stale,20,fail,assert_fail,z03_bypass,8,1.357,True
+Z03,Bypass,tie,20,,assert_fail,z03_bypass,8,1.357,True
+Z03,Bypass,alias,20,,bounded_pass,,,1.257,
+Z03,Bypass,stall_write,20,,bounded_pass,,,1.357,
+Z03,Bypass,wrong_addr,20,,bounded_pass,,,1.407,
+Z03,Bypass,broad_bypass,20,,bounded_pass,,,1.357,
+Z03,Bypass,keep_valid,20,,bounded_pass,,,1.356,
+ZA,Checker A: full reference memory,clean,20,pass,bounded_pass,,,2.16,
+ZA,Checker A: full reference memory,stale,20,fail,assert_fail,za_depth;za_write,8,1.256,True
+ZA,Checker A: full reference memory,tie,20,fail,assert_fail,za_depth;za_write,7,1.256,True
+ZA,Checker A: full reference memory,alias,20,fail,assert_fail,za_write_at,7,1.256,True
+ZA,Checker A: full reference memory,stall_write,20,,assert_fail,za_write,7,1.205,True
+ZA,Checker A: full reference memory,wrong_addr,20,,assert_fail,za_write_at,7,1.259,True
+ZA,Checker A: full reference memory,broad_bypass,20,,assert_fail,za_depth;za_write,8,1.257,True
+ZA,Checker A: full reference memory,keep_valid,20,,assert_fail,za_some,2,1.055,False
+ZB,Checker B: one arbitrary pixel,clean,20,pass,bounded_pass,,,1.809,
+ZB,Checker B: one arbitrary pixel,stale,20,fail,assert_fail,zb_depth;zb_write,8,1.105,True
+ZB,Checker B: one arbitrary pixel,tie,20,fail,assert_fail,zb_depth;zb_write,7,1.155,True
+ZB,Checker B: one arbitrary pixel,alias,20,fail,assert_fail,zb_write_at,7,1.155,True
+ZB,Checker B: one arbitrary pixel,stall_write,20,,assert_fail,zb_write_at,7,1.156,True
+ZB,Checker B: one arbitrary pixel,wrong_addr,20,,assert_fail,zb_write_at,7,1.106,True
+ZB,Checker B: one arbitrary pixel,broad_bypass,20,,assert_fail,zb_depth;zb_write,8,1.156,True
+ZB,Checker B: one arbitrary pixel,keep_valid,20,,assert_fail,zb_some,2,1.155,False
+ZC,Checker C: final depth memory only (weak observer),clean,20,pass,bounded_pass,,,1.406,
+ZC,Checker C: final depth memory only (weak observer),stale,20,fail,assert_fail,\g_mem[0].zc_mem,9,1.155,True
+ZC,Checker C: final depth memory only (weak observer),tie,20,,bounded_pass,,,1.458,
+ZC,Checker C: final depth memory only (weak observer),alias,20,fail,assert_fail,\g_mem[0].zc_mem;\g_mem[3].zc_mem,8,1.306,True
+ZC,Checker C: final depth memory only (weak observer),stall_write,20,,assert_fail,\g_mem[3].zc_mem,8,1.155,True
+ZC,Checker C: final depth memory only (weak observer),wrong_addr,20,,assert_fail,\g_mem[2].zc_mem;\g_mem[3].zc_mem,8,1.207,True
+ZC,Checker C: final depth memory only (weak observer),broad_bypass,20,,assert_fail,\g_mem[0].zc_mem,9,1.206,True
+ZC,Checker C: final depth memory only (weak observer),keep_valid,20,,assert_fail,\g_mem[3].zc_mem,7,1.158,False
+T01,Join,clean,16,pass,bounded_pass,,,6.833,
+T01,Join,lose_load,16,fail,assert_fail,t01_join,6,1.257,True
+T01,Join,keep_valid,16,,assert_fail,t01_order.order_some,2,1.156,False
+T01,Join,stale,16,,bounded_pass,,,6.635,
+T02,Reset,clean,20,pass,bounded_pass,,,1.407,
+T02,Reset,lose_load,20,,assert_fail,t02_no_load,4,1.207,True
+T02,Reset,keep_valid,20,fail,assert_fail,t02_flush;t02_quiet,2,1.155,False
+T02,Reset,stale,20,,bounded_pass,,,1.359,
+P01,Bounded progress,clean,20,pass,bounded_pass,,,1.408,
+P01,Bounded progress,lose_load,20,fail,assert_fail,p01_progress,10,1.256,True
+P01,Bounded progress,keep_valid,20,,assert_fail,p01_progress,10,1.256,False
+P01,Bounded progress,stale,20,,bounded_pass,,,1.507,
+S02,Skid order (reuses order_check),clean,20,pass,bounded_pass,,,1.658,
+S02,Skid order (reuses order_check),skid_overwrite,20,fail,assert_fail,s02_order.order_head,6,1.156,
+S02,Skid order (reuses order_check),out_change,20,,assert_fail,s02_order.order_head,4,1.106,
+S03,Skid hold (reuses hold_check),clean,20,pass,bounded_pass,,,1.206,
+S03,Skid hold (reuses hold_check),skid_overwrite,20,,bounded_pass,,,1.205,
+S03,Skid hold (reuses hold_check),out_change,20,fail,assert_fail,s03_out.hold_data,4,1.159,
+A01,Grant safety,clean,20,pass,bounded_pass,,,1.206,
+A01,Grant safety,fixed_priority,20,,bounded_pass,,,1.156,
+A01,Grant safety,double_grant,20,fail,assert_fail,a01_onehot,3,1.206,
+A02,Fairness,clean,20,pass,bounded_pass,,,1.458,
+A02,Fairness,fixed_priority,20,fail,assert_fail,a02_wait,6,1.156,
+A02,Fairness,double_grant,20,,bounded_pass,,,1.406,

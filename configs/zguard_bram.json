@@ -1,0 +1,7 @@
+{
+    "design": "zguard", "top": "zguard_formal", "task": "bounded",
+    "depth": 20, "engine": "smtbmc yices", "timeout_s": 60,
+    "parameters": {"PIXELS": 4, "ZW": 3, "TW": 2, "RAM": 1},
+    "checks": ["Z01", "Z02", "Z03", "ZA", "ZB"], "variant": "clean",
+    "replay_inputs": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"]
+}

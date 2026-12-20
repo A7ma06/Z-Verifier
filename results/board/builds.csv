@@ -1,0 +1,5 @@
+build,slice_luts,lut_ram,registers,ramb36,wns_ns,whs_ns
+bug0_ram0,1993,1432,205,0,1.006,0.049
+bug0_ram1,178,24,206,2,1.761,0.091
+bug1_ram0,151,24,189,2,2.964,0.048
+bug1_ram1,150,24,189,2,2.652,0.081

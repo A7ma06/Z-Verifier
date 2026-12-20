@@ -1,0 +1,7 @@
+{
+    "design": "fifo", "top": "fifo_formal", "task": "bounded",
+    "depth": 16, "engine": "smtbmc yices", "timeout_s": 60,
+    "parameters": {"DEPTH": 4, "WIDTH": 8},
+    "checks": ["F01", "F02", "F03"], "variant": "clean",
+    "replay_inputs": ["rst", "in_valid", "in_data", "out_ready"]
+}

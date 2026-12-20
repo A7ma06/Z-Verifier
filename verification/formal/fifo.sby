@@ -1,0 +1,26 @@
+# Manual run for one check: sby -f fifo.sby bounded   (then proof, witness)
+# The runner generates one of these per job; this copy is for learning by hand.
+[tasks]
+bounded
+proof
+witness
+
+[options]
+bounded: mode bmc
+bounded: depth 20
+proof: mode prove
+witness: mode cover
+witness: depth 24
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv fifo.sv hold_check.sv order_check.sv fifo_f01.sv
+prep -top fifo_f01
+
+[files]
+../../hw/rtl/fifo.sv
+checks/hold_check.sv
+checks/order_check.sv
+fifo_f01.sv

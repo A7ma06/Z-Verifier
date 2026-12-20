@@ -1,0 +1,49 @@
+check,title,design,variant,task,mode,depth,outcome,step,failed,elapsed_s,peak_kb,raw_status,commit
+A01,Grant safety,arbiter,clean,bounded,bmc,20,bounded_pass,,,1.061,22396,PASS,daec46a-dirty
+A02,Fairness,arbiter,clean,bounded,bmc,20,bounded_pass,,,0.958,22396,PASS,daec46a-dirty
+A01,Grant safety,arbiter,clean,proof,prove,6,proved,,,1.058,155304,PASS,107f738
+A02,Fairness,arbiter,clean,proof,prove,6,proved,,,1.055,155464,PASS,107f738
+A01,Grant safety,arbiter,clean,witness,cover,24,cover_reached,,,1.105,155396,PASS,107f738
+A02,Fairness,arbiter,clean,witness,cover,24,cover_reached,,,1.105,155396,PASS,107f738
+F01,Count,fifo,clean,bounded,bmc,16,bounded_pass,,,1.843,22592,PASS,daec46a
+F02,Order,fifo,clean,bounded,bmc,16,bounded_pass,,,13.145,22564,PASS,daec46a
+F03,Hold,fifo,clean,bounded,bmc,16,bounded_pass,,,1.158,22564,PASS,daec46a
+F01,Count,fifo,clean,proof,prove,6,proved,,,1.108,156420,PASS,107f738
+F02,Order,fifo,clean,proof,prove,6,proved,,,1.159,157128,PASS,107f738
+F03,Hold,fifo,clean,proof,prove,6,proved,,,1.105,156980,PASS,107f738
+F01,Count,fifo,clean,witness,cover,24,cover_reached,,,1.105,156472,PASS,107f738
+F02,Order,fifo,clean,witness,cover,24,cover_reached,,,1.155,156604,PASS,107f738
+F03,Hold,fifo,clean,witness,cover,24,cover_reached,,,1.105,156540,PASS,107f738
+S02,Skid order (reuses order_check),skid,clean,bounded,bmc,20,bounded_pass,,,1.108,22500,PASS,daec46a-dirty
+S03,Skid hold (reuses hold_check),skid,clean,bounded,bmc,20,bounded_pass,,,0.857,22500,PASS,daec46a-dirty
+S02,Skid order (reuses order_check),skid,clean,proof,prove,6,proved,,,1.055,156384,PASS,107f738
+S03,Skid hold (reuses hold_check),skid,clean,proof,prove,6,proved,,,1.01,154136,PASS,107f738
+S02,Skid order (reuses order_check),skid,clean,witness,cover,24,cover_reached,,,1.157,156324,PASS,107f738
+S03,Skid hold (reuses hold_check),skid,clean,witness,cover,24,cover_reached,,,1.055,154128,PASS,107f738
+T02,Reset,top,clean,bounded,bmc,20,bounded_pass,,,1.109,22556,PASS,daec46a-dirty
+P01,Bounded progress,top,clean,bounded,bmc,20,bounded_pass,,,1.007,22588,PASS,daec46a-dirty
+T02,Reset,top,clean,proof,prove,6,induction_fail,,,1.205,156892,UNKNOWN,107f738
+P01,Bounded progress,top,clean,proof,prove,6,induction_fail,,,1.105,156928,UNKNOWN,107f738
+T02,Reset,top,clean,witness,cover,24,cover_reached,,,1.156,156980,PASS,107f738
+P01,Bounded progress,top,clean,witness,cover,24,cover_reached,,,1.306,156912,PASS,107f738
+T01,Join,top,clean,bounded,bmc,16,bounded_pass,,,3.72,22948,PASS,daec46a-dirty
+T01,Join,top,clean,proof,prove,6,induction_fail,,,1.31,157176,UNKNOWN,107f738
+T01,Join,top,clean,witness,cover,24,cover_reached,,,1.306,157136,PASS,107f738
+Z01,Depth,zguard,clean,bounded,bmc,20,bounded_pass,,,1.561,22432,PASS,daec46a-dirty
+Z02,Write,zguard,clean,bounded,bmc,20,bounded_pass,,,0.807,22572,PASS,daec46a-dirty
+Z03,Bypass,zguard,clean,bounded,bmc,20,bounded_pass,,,0.806,22572,PASS,daec46a-dirty
+Z01,Depth,zguard,clean,proof,prove,6,proved,,,1.107,156788,PASS,107f738
+Z02,Write,zguard,clean,proof,prove,6,proved,,,1.056,156484,PASS,107f738
+Z03,Bypass,zguard,clean,proof,prove,6,proved,,,1.105,156448,PASS,107f738
+Z01,Depth,zguard,clean,witness,cover,24,cover_reached,,,1.106,156484,PASS,107f738
+Z02,Write,zguard,clean,witness,cover,24,cover_reached,,,1.105,156436,PASS,107f738
+Z03,Bypass,zguard,clean,witness,cover,24,cover_reached,,,1.106,156320,PASS,107f738
+ZA,Checker A: full reference memory,zguard,clean,bounded,bmc,20,bounded_pass,,,1.409,22316,PASS,daec46a-dirty
+ZB,Checker B: one arbitrary pixel,zguard,clean,bounded,bmc,20,bounded_pass,,,1.258,22444,PASS,daec46a-dirty
+ZC,Checker C: final depth memory only (weak observer),zguard,clean,bounded,bmc,20,bounded_pass,,,1.007,22444,PASS,daec46a-dirty
+ZA,Checker A: full reference memory,zguard,clean,proof,prove,6,proved,,,1.106,156980,PASS,107f738
+ZB,Checker B: one arbitrary pixel,zguard,clean,proof,prove,6,proved,,,1.105,156780,PASS,107f738
+ZC,Checker C: final depth memory only (weak observer),zguard,clean,proof,prove,6,induction_fail,,,1.155,156712,UNKNOWN,107f738
+ZA,Checker A: full reference memory,zguard,clean,witness,cover,24,cover_reached,,,1.156,156780,PASS,107f738
+ZB,Checker B: one arbitrary pixel,zguard,clean,witness,cover,24,cover_reached,,,1.156,156740,PASS,107f738
+ZC,Checker C: final depth memory only (weak observer),zguard,clean,witness,cover,24,cover_reached,,,1.206,156732,PASS,107f738

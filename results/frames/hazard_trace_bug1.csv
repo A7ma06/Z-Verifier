@@ -1,0 +1,5 @@
+edge,slot load,retirement,old depth read
+1,A 100,,65535
+2,A 20,100 passes,65535
+3,A 50,20 passes,100
+4,,50 passes,

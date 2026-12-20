@@ -1,0 +1,6 @@
+{
+    "design": "skid", "top": "skid_formal", "task": "bounded",
+    "depth": 20, "engine": "smtbmc yices", "timeout_s": 60,
+    "parameters": {"WIDTH": 8},
+    "checks": ["S02", "S03"], "variant": "clean"
+}

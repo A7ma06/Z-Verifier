@@ -1,0 +1,31 @@
+{
+  "label": "bug0_ram1_free",
+  "port": "COM3",
+  "mode": "free",
+  "bitstream": {
+    "bug": 0,
+    "ram": 1
+  },
+  "hazard": {
+    "decisions": [
+      1,
+      1,
+      0
+    ],
+    "expected": [
+      1,
+      1,
+      0
+    ],
+    "mismatches": []
+  },
+  "scene": {
+    "fragments": 5339,
+    "passes": 4076,
+    "mismatches": 0,
+    "first_mismatches": [],
+    "pixels_differ": 0,
+    "seconds": 21.34
+  },
+  "overrun": 0
+}

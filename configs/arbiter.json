@@ -1,0 +1,6 @@
+{
+    "design": "arbiter", "top": "arbiter_formal", "task": "bounded",
+    "depth": 20, "engine": "smtbmc yices", "timeout_s": 60,
+    "parameters": {"N": 4},
+    "checks": ["A01", "A02"], "variant": "clean"
+}
