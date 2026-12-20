@@ -3,7 +3,7 @@ import json
 import statistics
 from pathlib import Path
 
-from proofforge import config, replay, runner
+from z_verifier import config, replay, runner
 
 RESULTS = config.ROOT / "results"
 

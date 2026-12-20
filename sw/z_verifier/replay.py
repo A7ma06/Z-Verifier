@@ -4,15 +4,15 @@ import json
 import re
 from pathlib import Path
 
-from proofforge import config
+from z_verifier import config
 
 STEP = 10  # smtbmc writes one solver step every 10 time units, clock high at the start
 
-# Trace adapters: which external inputs to pull for each design. Z-Guard carries a
+# Trace adapters: which external inputs to pull for each design. Z-Verifier carries a
 # fragment payload (addr, depth, tag) instead of one data word.
 ADAPTERS = {
     "fifo": ["rst", "in_valid", "in_data", "out_ready"],
-    "zguard": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"],
+    "z_verifier": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"],
     "top": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"],
 }
 

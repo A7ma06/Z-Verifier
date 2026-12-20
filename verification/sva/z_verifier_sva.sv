@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
-// Concurrent SVA versions of Z02 and the response hold rule, bound into zguard for simulation.
-module zguard_sva #(
+// Concurrent SVA versions of Z02 and the response hold rule, bound into z_verifier for simulation.
+module z_verifier_sva #(
     parameter integer AW = 12,
     parameter integer ZW = 16,
     parameter integer TW = 8
@@ -28,7 +28,7 @@ module zguard_sva #(
         (!rst && out_valid && !out_ready) |=> (rst || (out_valid && $stable({out_addr, out_z, out_tag}))));
 endmodule
 
-bind zguard zguard_sva #(.AW(AW), .ZW(ZW), .TW(TW)) sva (
+bind z_verifier z_verifier_sva #(.AW(AW), .ZW(ZW), .TW(TW)) sva (
     .clk(clk), .rst(rst), .out_valid(out_valid), .out_ready(out_ready), .out_pass(out_pass),
     .out_addr(out_addr), .out_z(out_z), .out_tag(out_tag),
     .wr_en(wr_en), .wr_addr(wr_addr), .clearing(clearing)

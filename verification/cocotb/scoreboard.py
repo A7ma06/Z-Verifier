@@ -2,7 +2,7 @@ from collections import deque
 
 import depth_model
 
-# Cycle-by-cycle Z-Guard scoreboard, shared by the directed, random, top-level and replay
+# Cycle-by-cycle Z-Verifier scoreboard, shared by the directed, random, top-level and replay
 # tests. State is a plain dict; check() is called once per cycle with the pre-edge sample.
 
 
@@ -15,12 +15,12 @@ def sample(dut):
     names = ["rst", "in_valid", "in_ready", "in_addr", "in_z", "in_tag", "out_valid", "out_ready",
              "out_addr", "out_z", "out_tag", "out_pass", "wr_en", "wr_addr", "wr_z", "clearing"]
     if hasattr(dut, "fifo_count"):
-        names.append("fifo_count")  # top level: the FIFO sits between the inputs and Z-Guard
+        names.append("fifo_count")  # top level: the FIFO sits between the inputs and Z-Verifier
     return {n: read(getattr(dut, n)) for n in names}
 
 
 def new(pixels, zw, direct=True):
-    # direct: the inputs are Z-Guard's own, so clearing must block them (not true behind a FIFO).
+    # direct: the inputs are Z-Verifier's own, so clearing must block them (not true behind a FIFO).
     return {"pixels": pixels, "zw": zw, "mem": depth_model.new(pixels, zw), "pending": deque(),
             "stalled": None, "retired": [], "cycle": 0, "direct": direct}
 
@@ -45,7 +45,7 @@ def check(b, s):
             err = f"addr {got[0]} z {got[1]}: pass {s['out_pass']}, model says {1 - s['out_pass']} " \
                   f"(stored {b['mem'][got[0]]})"
 
-    # Clearing blocks new transfers into Z-Guard.
+    # Clearing blocks new transfers into Z-Verifier.
     if not err and b["direct"] and s["clearing"] and s["in_ready"]:
         err = "in_ready high while clearing"
 

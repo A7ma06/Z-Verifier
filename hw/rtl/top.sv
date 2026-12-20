@@ -5,9 +5,9 @@ module top #(
     parameter integer TW     = 8,
     parameter integer DEPTH  = 4,
     parameter integer AW     = $clog2(PIXELS),
-    parameter integer RAM    = 0,  // depth RAM structure, passed down to Z-Guard
-    parameter integer BUG    = 0,  // 1: the FIFO pops while Z-Guard clears, so those loads vanish
-    parameter integer ZBUG   = 0   // passed down to Z-Guard
+    parameter integer RAM    = 0,  // depth RAM structure, passed down to Z-Verifier
+    parameter integer BUG    = 0,  // 1: the FIFO pops while Z-Verifier clears, so those loads vanish
+    parameter integer ZBUG   = 0   // passed down to Z-Verifier
 ) (
     input  logic                       clk,
     input  logic                       rst,
@@ -44,10 +44,10 @@ module top #(
         .out_data(q_data), .out_valid(q_valid), .out_ready(q_ready), .count(fifo_count)
     );
 
-    // The join: the FIFO pops exactly when Z-Guard loads, nothing is dropped in between.
+    // The join: the FIFO pops exactly when Z-Verifier loads, nothing is dropped in between.
     assign q_ready = (BUG == LOSE_LOAD) ? (zg_ready || clearing) : zg_ready;
 
-    zguard #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .AW(AW), .RAM(RAM), .BUG(ZBUG)) depth (
+    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .AW(AW), .RAM(RAM), .BUG(ZBUG)) depth (
         .clk(clk), .rst(rst),
         .in_valid(q_valid), .in_ready(zg_ready),
         .in_addr(q_data[FW-1 -: AW]), .in_z(q_data[TW +: ZW]), .in_tag(q_data[TW-1:0]),

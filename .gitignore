@@ -22,5 +22,5 @@ results/vivado/
 results/board/bug?_ram?/
 
 # Local exports
-docs/ProofForge_board_results/
-docs/ProofForge_board_results.zip
+docs/*_board_results/
+docs/*_board_results.zip

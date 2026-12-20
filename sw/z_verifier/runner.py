@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from proofforge import config, report
+from z_verifier import config, report
 
 RUNS = config.ROOT / "results" / "runs"
 SBY = os.getenv("SBY", "sby")

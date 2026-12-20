@@ -1,4 +1,4 @@
-# Vivado batch run: synthesise and route top (FIFO + Z-Guard) for the Nexys Video part.
+# Vivado batch run: synthesise and route top (FIFO + Z-Verifier) for the Nexys Video part.
 # From the repo root:  vivado -mode batch -source scripts/vivado_report.tcl
 set part xc7a200tsbg484-1
 set out  results/vivado
@@ -11,7 +11,7 @@ puts $f {create_clock -name clk -period 10.000 [get_ports clk]}
 close $f
 
 # Out of context: the ports need no pins, we only want resources and internal timing.
-read_verilog -sv {hw/rtl/fifo.sv hw/rtl/zguard.sv hw/rtl/top.sv}
+read_verilog -sv {hw/rtl/fifo.sv hw/rtl/z_verifier.sv hw/rtl/top.sv}
 read_xdc $xdc
 synth_design -top top -part $part -mode out_of_context
 

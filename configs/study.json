@@ -1,6 +1,6 @@
 {
     "name": "study",
-    "base": "configs/zguard.json",
+    "base": "configs/z_verifier.json",
     "sizes": [2, 4, 8], "zw": 4, "tw": 2,
     "checkers": ["ZA", "ZB"],
     "extra_checkers": ["ZC"],

@@ -65,7 +65,7 @@ async def status(dut, got):
 
 
 async def reset(dut, got):
-    # Soft reset, then poll until Z-Guard has finished clearing its 4096 depths.
+    # Soft reset, then poll until Z-Verifier has finished clearing its 4096 depths.
     await send(dut, [protocol.RESET])
     for _ in range(20):
         s = await status(dut, got)

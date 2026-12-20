@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// T01 Join: accepted inputs minus retirements equal FIFO occupancy plus the Z-Guard slot,
+// T01 Join: accepted inputs minus retirements equal FIFO occupancy plus the Z-Verifier slot,
 // and every response carries the oldest pending fragment. Target fault: lose_load.
 module top_t01 #(
     parameter integer PIXELS = 4,
@@ -50,7 +50,7 @@ module top_t01 #(
         a_range: assume(in_addr < PIXELS);
     end
 
-    // The same reusable reference queue as F02, now across the FIFO-to-Z-Guard boundary.
+    // The same reusable reference queue as F02, now across the FIFO-to-Z-Verifier boundary.
     logic [$clog2(DEPTH+3)-1:0] pending;
     logic [(DEPTH+1)*FW-1:0]    ref_q;
     order_check #(.WIDTH(FW), .N(DEPTH + 1)) t01_order (

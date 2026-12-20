@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from proofforge import config, replay, report, runner, study
+from z_verifier import config, replay, report, runner, study
 
 RESULTS = config.ROOT / "results"
 
@@ -12,12 +12,12 @@ def run(cfg):
     records = [runner.run_check(cfg, check) for check in cfg["checks"]]
     out = RESULTS / cfg["name"] / f"{cfg['task']}-{cfg['variant']}"
     report.write_csv(records, out / "summary.csv")
-    report.write_markdown(records, out / "report.md", f"ProofForge: {cfg['name']}")
+    report.write_markdown(records, out / "report.md", f"Z-Verifier: {cfg['name']}")
     return records
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="proofforge")
+    ap = argparse.ArgumentParser(prog="z_verifier")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("run", help="run every check in one config")
     p.add_argument("config")

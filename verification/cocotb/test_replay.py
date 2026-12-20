@@ -52,7 +52,7 @@ async def replay(dut):
         board, check = fifo_board(), fifo_check
         names = ["rst", "in_valid", "in_ready", "in_data", "out_valid", "out_ready", "out_data", "count"]
     else:
-        board = sb.new(int(os.getenv("PIXELS")), int(os.getenv("ZW")), direct=DESIGN == "zguard")
+        board = sb.new(int(os.getenv("PIXELS")), int(os.getenv("ZW")), direct=DESIGN == "z_verifier")
         check, names = sb.check, None
 
     first = None

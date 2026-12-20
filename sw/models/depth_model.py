@@ -1,4 +1,4 @@
-# Independent Z-Guard reference: a strict LESS depth test over a plain list.
+# Independent Z-Verifier reference: a strict LESS depth test over a plain list.
 # It knows nothing about slots, clearing or forwarding, so it cannot share their bugs.
 
 

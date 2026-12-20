@@ -6,13 +6,13 @@
             "config": "configs/fifo.json"
         },
         {
-            "config": "configs/zguard.json"
+            "config": "configs/z_verifier.json"
         },
         {
-            "config": "configs/zguard_checkers.json"
+            "config": "configs/z_verifier_checkers.json"
         },
         {
-            "config": "configs/zguard_bram.json"
+            "config": "configs/z_verifier_bram.json"
         },
         {
             "config": "configs/top_join.json"

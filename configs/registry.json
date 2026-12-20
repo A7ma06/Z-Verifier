@@ -15,8 +15,8 @@
                 "rd_on_valid": {"BUG": 4}
             }
         },
-        "zguard": {
-            "rtl": ["hw/rtl/zguard.sv"],
+        "z_verifier": {
+            "rtl": ["hw/rtl/z_verifier.sv"],
             "params": {"PIXELS": [2, 4096], "ZW": [2, 16], "TW": [1, 8], "RAM": [0, 1]},
             "variants": {
                 "clean": {"BUG": 0},
@@ -30,7 +30,7 @@
             }
         },
         "top": {
-            "rtl": ["hw/rtl/fifo.sv", "hw/rtl/zguard.sv", "hw/rtl/top.sv"],
+            "rtl": ["hw/rtl/fifo.sv", "hw/rtl/z_verifier.sv", "hw/rtl/top.sv"],
             "params": {"PIXELS": [2, 4096], "ZW": [2, 16], "TW": [1, 8], "DEPTH": [2, 16], "RAM": [0, 1]},
             "variants": {
                 "clean": {"BUG": 0, "ZBUG": 0},
@@ -65,17 +65,17 @@
                 "title": "Order", "faults": ["rd_on_ready", "skip_wrap"]},
         "F03": {"design": "fifo", "file": "verification/formal/fifo_f03.sv", "module": "fifo_f03",
                 "title": "Hold", "faults": ["rd_on_valid"]},
-        "Z01": {"design": "zguard", "file": "verification/formal/zguard_z01.sv", "module": "zguard_z01",
+        "Z01": {"design": "z_verifier", "file": "verification/formal/z_verifier_z01.sv", "module": "z_verifier_z01",
                 "title": "Depth", "faults": ["tie", "stale", "alias", "broad_bypass"]},
-        "Z02": {"design": "zguard", "file": "verification/formal/zguard_z02.sv", "module": "zguard_z02",
+        "Z02": {"design": "z_verifier", "file": "verification/formal/z_verifier_z02.sv", "module": "z_verifier_z02",
                 "title": "Write", "faults": ["stall_write", "wrong_addr"]},
-        "Z03": {"design": "zguard", "file": "verification/formal/zguard_z03.sv", "module": "zguard_z03",
+        "Z03": {"design": "z_verifier", "file": "verification/formal/z_verifier_z03.sv", "module": "z_verifier_z03",
                 "title": "Bypass", "faults": ["stale"]},
-        "ZA": {"design": "zguard", "file": "verification/formal/zguard_full.sv", "module": "zguard_full",
+        "ZA": {"design": "z_verifier", "file": "verification/formal/z_verifier_full.sv", "module": "z_verifier_full",
                 "title": "Checker A: full reference memory", "faults": ["stale", "tie", "alias"]},
-        "ZB": {"design": "zguard", "file": "verification/formal/zguard_pixel.sv", "module": "zguard_pixel",
+        "ZB": {"design": "z_verifier", "file": "verification/formal/z_verifier_pixel.sv", "module": "z_verifier_pixel",
                 "title": "Checker B: one arbitrary pixel", "faults": ["stale", "tie", "alias"]},
-        "ZC": {"design": "zguard", "file": "verification/formal/zguard_memory.sv", "module": "zguard_memory",
+        "ZC": {"design": "z_verifier", "file": "verification/formal/z_verifier_memory.sv", "module": "z_verifier_memory",
                 "title": "Checker C: final depth memory only (weak observer)", "faults": ["stale", "alias"]},
         "T01": {"design": "top", "file": "verification/formal/top_t01.sv", "module": "top_t01",
                 "title": "Join", "faults": ["lose_load"]},

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Z02 Write: after clearing, the RAM is written exactly on a passing retirement, at its
 // address and with its depth. Target faults: stall_write, wrong_addr.
-module zguard_z02 #(
+module z_verifier_z02 #(
     parameter integer PIXELS = 4,
     parameter integer ZW     = 3,
     parameter integer TW     = 2,
@@ -27,7 +27,7 @@ module zguard_z02 #(
     logic [TW-1:0]        out_tag;
     logic [PIXELS*ZW-1:0] f_mem;
 
-    zguard #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
+    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(in_valid), .in_ready(in_ready), .in_addr(in_addr), .in_z(in_z), .in_tag(in_tag),
         .out_valid(out_valid), .out_ready(out_ready), .out_addr(out_addr), .out_z(out_z),

@@ -14,32 +14,32 @@ OUT = ROOT / "results" / "sim"
 sys.path[:0] = [str(ROOT / "sw" / "models"), str(ROOT / "sw" / "board"), str(HERE)]  # the runner hands sys.path to the simulator
 
 # Default sizes for simulation; formal uses the small sizes in configs/.
-BOARD = ["hw/rtl/fifo.sv", "hw/rtl/zguard.sv", "hw/rtl/top.sv",
+BOARD = ["hw/rtl/fifo.sv", "hw/rtl/z_verifier.sv", "hw/rtl/top.sv",
          "hw/board/uart_rx.sv", "hw/board/uart_tx.sv", "hw/board/board_top.sv"]
 DESIGNS = {
     "fifo":    {"rtl": ["hw/rtl/fifo.sv"], "params": {"DEPTH": 4, "WIDTH": 8}},
-    "zguard":  {"rtl": ["hw/rtl/zguard.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8}},
-    "top":     {"rtl": ["hw/rtl/fifo.sv", "hw/rtl/zguard.sv", "hw/rtl/top.sv"],
+    "z_verifier":  {"rtl": ["hw/rtl/z_verifier.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8}},
+    "top":     {"rtl": ["hw/rtl/fifo.sv", "hw/rtl/z_verifier.sv", "hw/rtl/top.sv"],
                 "params": {"PIXELS": 4096, "ZW": 16, "TW": 8, "DEPTH": 4}},
-    "zguard_bram": {"rtl": ["hw/rtl/zguard.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8, "RAM": 1},
-                    "top": "zguard"},
+    "z_verifier_bram": {"rtl": ["hw/rtl/z_verifier.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8, "RAM": 1},
+                    "top": "z_verifier"},
     "board":   {"rtl": BOARD, "params": {"CLKS_PER_BIT": 100, "RAM": 0}, "top": "board_top"},
     "board_bram": {"rtl": BOARD, "params": {"CLKS_PER_BIT": 100, "RAM": 1}, "top": "board_top"},
     "skid":    {"rtl": ["hw/rtl/skid_buffer.sv"], "params": {"WIDTH": 8}, "top": "skid_buffer"},
     "arbiter": {"rtl": ["hw/rtl/rr_arbiter.sv"], "params": {"N": 4}, "top": "rr_arbiter"},
 }
-SVA = {"fifo": "verification/sva/fifo_sva.sv", "zguard": "verification/sva/zguard_sva.sv"}
+SVA = {"fifo": "verification/sva/fifo_sva.sv", "z_verifier": "verification/sva/z_verifier_sva.sv"}
 
 # The regression: each test must pass on the clean design and fail on its bug.
 REGRESS = [
     ("fifo", "test_fifo", 0, "pass"), ("fifo", "test_fifo", 1, "fail"),
     ("fifo", "test_fifo", 2, "fail"), ("fifo", "test_fifo", 3, "fail"), ("fifo", "test_fifo", 4, "fail"),
-    ("zguard", "test_zguard", 0, "pass"), ("zguard", "test_zguard", 1, "fail"),
-    ("zguard", "test_zguard", 2, "fail"), ("zguard", "test_zguard", 3, "fail"),
-    ("zguard", "test_zguard", 4, "fail"), ("zguard", "test_zguard", 5, "fail"),
-    ("zguard", "test_zguard", 6, "fail"), ("zguard", "test_zguard", 7, "fail"),
+    ("z_verifier", "test_z_verifier", 0, "pass"), ("z_verifier", "test_z_verifier", 1, "fail"),
+    ("z_verifier", "test_z_verifier", 2, "fail"), ("z_verifier", "test_z_verifier", 3, "fail"),
+    ("z_verifier", "test_z_verifier", 4, "fail"), ("z_verifier", "test_z_verifier", 5, "fail"),
+    ("z_verifier", "test_z_verifier", 6, "fail"), ("z_verifier", "test_z_verifier", 7, "fail"),
     ("top", "test_top", 0, "pass"), ("top", "test_top", 1, "fail"),
-    ("zguard_bram", "test_zguard", 0, "pass"), ("zguard_bram", "test_zguard", 1, "fail"),
+    ("z_verifier_bram", "test_z_verifier", 0, "pass"), ("z_verifier_bram", "test_z_verifier", 1, "fail"),
     ("board", "test_board", 0, "pass"), ("board", "test_board", 1, "fail"),
     ("board_bram", "test_board", 0, "pass"), ("board_bram", "test_board", 1, "fail"),
 ]
@@ -48,7 +48,7 @@ REGRESS_ONE = [("board", "test_board", 1, "pass", "hazard_free_hides_bug"),
                ("board_bram", "test_board", 1, "pass", "hazard_free_hides_bug")]
 # Concurrent SVA copies bound into the RTL (Verilator only): quiet on clean, firing on the bug.
 REGRESS_SVA = [("fifo", "test_fifo", 0, "pass"), ("fifo", "test_fifo", 4, "fail"),
-               ("zguard", "test_zguard", 0, "pass"), ("zguard", "test_zguard", 4, "fail")]
+               ("z_verifier", "test_z_verifier", 0, "pass"), ("z_verifier", "test_z_verifier", 4, "fail")]
 
 
 def sim(design, module, params=None, bug=0, env=None, sva=False, testcase=None, waves=False):

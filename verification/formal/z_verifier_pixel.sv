@@ -2,7 +2,7 @@
 // Checker B: one arbitrary pixel chosen with anyconst. Verdicts are checked only
 // for that pixel, but payload order and every physical write are checked for all traffic, so
 // corruption elsewhere cannot hide behind the selection.
-module zguard_pixel #(
+module z_verifier_pixel #(
     parameter integer PIXELS = 4,
     parameter integer ZW     = 3,
     parameter integer TW     = 2,
@@ -28,7 +28,7 @@ module zguard_pixel #(
     logic [TW-1:0]        out_tag;
     logic [PIXELS*ZW-1:0] f_mem;
 
-    zguard #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
+    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(in_valid), .in_ready(in_ready), .in_addr(in_addr), .in_z(in_z), .in_tag(in_tag),
         .out_valid(out_valid), .out_ready(out_ready), .out_addr(out_addr), .out_z(out_z),

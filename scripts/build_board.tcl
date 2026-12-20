@@ -24,7 +24,7 @@ if {$ila} {
 }
 
 # The same RTL the formal checks and sims ran on, plus the UART wrapper and pins.
-read_verilog -sv {hw/rtl/fifo.sv hw/rtl/zguard.sv hw/rtl/top.sv
+read_verilog -sv {hw/rtl/fifo.sv hw/rtl/z_verifier.sv hw/rtl/top.sv
                   hw/board/uart_rx.sv hw/board/uart_tx.sv hw/board/board_top.sv}
 read_xdc hw/board/nexys_video.xdc
 set defines [expr {$ila ? {-verilog_define ILA} : {}}]

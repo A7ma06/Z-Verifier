@@ -29,7 +29,7 @@ def status(ser):
 
 
 def reset(ser):
-    # Soft reset, then give Z-Guard time to clear its 4096 depths (41 us at 100 MHz).
+    # Soft reset, then give Z-Verifier time to clear its 4096 depths (41 us at 100 MHz).
     ser.reset_input_buffer()
     ser.write(bytes([protocol.RESET]))
     time.sleep(0.01)
@@ -62,7 +62,7 @@ def compare(sent, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Run Z-Guard on the Nexys Video and check it against the model")
+    ap = argparse.ArgumentParser(description="Run Z-Verifier on the Nexys Video and check it against the model")
     ap.add_argument("--port", required=True, help="USB-UART port, e.g. COM5")
     ap.add_argument("--label", required=True, help="results folder name, e.g. bug0_ram0_hold")
     ap.add_argument("--no-hold", action="store_true", help="free streaming: responses leave as soon as ready")

@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module zguard #(
+module z_verifier #(
     parameter integer PIXELS = 4096,
     parameter integer ZW     = 16,
     parameter integer TW     = 8,

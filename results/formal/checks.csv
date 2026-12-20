@@ -29,21 +29,21 @@ P01,Bounded progress,top,clean,witness,cover,24,cover_reached,,,1.306,156912,PAS
 T01,Join,top,clean,bounded,bmc,16,bounded_pass,,,3.72,22948,PASS,daec46a-dirty
 T01,Join,top,clean,proof,prove,6,induction_fail,,,1.31,157176,UNKNOWN,107f738
 T01,Join,top,clean,witness,cover,24,cover_reached,,,1.306,157136,PASS,107f738
-Z01,Depth,zguard,clean,bounded,bmc,20,bounded_pass,,,1.561,22432,PASS,daec46a-dirty
-Z02,Write,zguard,clean,bounded,bmc,20,bounded_pass,,,0.807,22572,PASS,daec46a-dirty
-Z03,Bypass,zguard,clean,bounded,bmc,20,bounded_pass,,,0.806,22572,PASS,daec46a-dirty
-Z01,Depth,zguard,clean,proof,prove,6,proved,,,1.107,156788,PASS,107f738
-Z02,Write,zguard,clean,proof,prove,6,proved,,,1.056,156484,PASS,107f738
-Z03,Bypass,zguard,clean,proof,prove,6,proved,,,1.105,156448,PASS,107f738
-Z01,Depth,zguard,clean,witness,cover,24,cover_reached,,,1.106,156484,PASS,107f738
-Z02,Write,zguard,clean,witness,cover,24,cover_reached,,,1.105,156436,PASS,107f738
-Z03,Bypass,zguard,clean,witness,cover,24,cover_reached,,,1.106,156320,PASS,107f738
-ZA,Checker A: full reference memory,zguard,clean,bounded,bmc,20,bounded_pass,,,1.409,22316,PASS,daec46a-dirty
-ZB,Checker B: one arbitrary pixel,zguard,clean,bounded,bmc,20,bounded_pass,,,1.258,22444,PASS,daec46a-dirty
-ZC,Checker C: final depth memory only (weak observer),zguard,clean,bounded,bmc,20,bounded_pass,,,1.007,22444,PASS,daec46a-dirty
-ZA,Checker A: full reference memory,zguard,clean,proof,prove,6,proved,,,1.106,156980,PASS,107f738
-ZB,Checker B: one arbitrary pixel,zguard,clean,proof,prove,6,proved,,,1.105,156780,PASS,107f738
-ZC,Checker C: final depth memory only (weak observer),zguard,clean,proof,prove,6,induction_fail,,,1.155,156712,UNKNOWN,107f738
-ZA,Checker A: full reference memory,zguard,clean,witness,cover,24,cover_reached,,,1.156,156780,PASS,107f738
-ZB,Checker B: one arbitrary pixel,zguard,clean,witness,cover,24,cover_reached,,,1.156,156740,PASS,107f738
-ZC,Checker C: final depth memory only (weak observer),zguard,clean,witness,cover,24,cover_reached,,,1.206,156732,PASS,107f738
+Z01,Depth,z_verifier,clean,bounded,bmc,20,bounded_pass,,,1.561,22432,PASS,daec46a-dirty
+Z02,Write,z_verifier,clean,bounded,bmc,20,bounded_pass,,,0.807,22572,PASS,daec46a-dirty
+Z03,Bypass,z_verifier,clean,bounded,bmc,20,bounded_pass,,,0.806,22572,PASS,daec46a-dirty
+Z01,Depth,z_verifier,clean,proof,prove,6,proved,,,1.107,156788,PASS,107f738
+Z02,Write,z_verifier,clean,proof,prove,6,proved,,,1.056,156484,PASS,107f738
+Z03,Bypass,z_verifier,clean,proof,prove,6,proved,,,1.105,156448,PASS,107f738
+Z01,Depth,z_verifier,clean,witness,cover,24,cover_reached,,,1.106,156484,PASS,107f738
+Z02,Write,z_verifier,clean,witness,cover,24,cover_reached,,,1.105,156436,PASS,107f738
+Z03,Bypass,z_verifier,clean,witness,cover,24,cover_reached,,,1.106,156320,PASS,107f738
+ZA,Checker A: full reference memory,z_verifier,clean,bounded,bmc,20,bounded_pass,,,1.409,22316,PASS,daec46a-dirty
+ZB,Checker B: one arbitrary pixel,z_verifier,clean,bounded,bmc,20,bounded_pass,,,1.258,22444,PASS,daec46a-dirty
+ZC,Checker C: final depth memory only (weak observer),z_verifier,clean,bounded,bmc,20,bounded_pass,,,1.007,22444,PASS,daec46a-dirty
+ZA,Checker A: full reference memory,z_verifier,clean,proof,prove,6,proved,,,1.106,156980,PASS,107f738
+ZB,Checker B: one arbitrary pixel,z_verifier,clean,proof,prove,6,proved,,,1.105,156780,PASS,107f738
+ZC,Checker C: final depth memory only (weak observer),z_verifier,clean,proof,prove,6,induction_fail,,,1.155,156712,UNKNOWN,107f738
+ZA,Checker A: full reference memory,z_verifier,clean,witness,cover,24,cover_reached,,,1.156,156780,PASS,107f738
+ZB,Checker B: one arbitrary pixel,z_verifier,clean,witness,cover,24,cover_reached,,,1.156,156740,PASS,107f738
+ZC,Checker C: final depth memory only (weak observer),z_verifier,clean,witness,cover,24,cover_reached,,,1.206,156732,PASS,107f738

@@ -1,8 +1,8 @@
-# ProofForge
+# Z-Verifier
 
-ProofForge is a SystemVerilog verification project built around a FIFO and a pipelined depth tester. I use SymbiYosys to find failing input sequences, replay them in cocotb against a Python model, and test the same RTL on a Nexys Video.
+Z-Verifier is a SystemVerilog verification project built around a FIFO and a [pipelined depth tester](hw/rtl/z_verifier.sv). I use SymbiYosys to find failing input sequences, replay them in cocotb against a Python model, and test the same RTL on a Nexys Video.
 
-![A four-entry FIFO feeds Z-Guard. A forwarding path sends the latest committed depth to a simultaneous read of the same pixel.](docs/datapath.svg)
+![A four-entry FIFO feeds Z-Verifier. A forwarding path sends the latest committed depth to a simultaneous read of the same pixel.](docs/datapath.svg)
 
 ## The bug that passed on the board
 
@@ -12,7 +12,7 @@ My first UART test missed it. The board finished each request before the next ar
 
 With the fault enabled, **one pixel changed in 5,339 fragments**. Both clean builds matched the model at 100 MHz.
 
-[Board results](docs/board.md) · [Bypass property](verification/formal/zguard_z03.sv) · [RTL](hw/rtl/zguard.sv)
+[Board results](docs/board.md) · [Bypass property](verification/formal/z_verifier_z03.sv) · [RTL](hw/rtl/z_verifier.sv)
 
 ## Run the checks
 
