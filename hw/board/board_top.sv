@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
-// Nexys Video wrapper: FIFO + Z-Verifier driven over the USB-UART at 1 Mbaud.
+// Nexys Video wrapper: FIFO + depth_test driven over the USB-UART at 1 Mbaud.
 // Host -> board, one command per frame:
 //   0x5H aa zz zz tt   fragment: addr = {H, aa}, depth = zzzz, tag = tt
-//   0xA0               soft reset (flush, then Z-Verifier clears its depth memory)
+//   0xA0               soft reset (flush, then depth_test clears its depth memory)
 //   0xB0               go: release held responses until the pipeline is empty
 //   0xB1 / 0xB2        hold mode off / on (on after power-up)
 //   0xC0               status request
@@ -12,7 +12,7 @@
 module board_top #(
     parameter integer CLKS_PER_BIT = 100,
     parameter integer RAM          = 0,   // depth RAM structure: 0 LUT RAM, 1 block RAM
-    parameter integer BUG          = 0    // Z-Verifier fault, 1 = stale read
+    parameter integer BUG          = 0    // depth_test fault, 1 = stale read
 ) (
     input  logic       clk,
     input  logic       cpu_resetn,
@@ -133,7 +133,7 @@ module board_top #(
         end
     end
 
-    // The verified design, unchanged: FIFO joined to Z-Verifier at the 64 x 64, 16-bit size.
+    // The verified design, unchanged: FIFO joined to depth_test at the 64 x 64, 16-bit size.
     top #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .DEPTH(DEPTH), .RAM(RAM), .ZBUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(frag_valid), .in_ready(in_ready),

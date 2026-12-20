@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 242" width="960" height="242" role="img" aria-labelledby="title desc">
-  <title id="title">Z-Verifier data path</title>
+  <title id="title">Depth tester data path</title>
   <desc id="desc">The FIFO supplies fragments to a depth comparison stage. A passing response writes the depth buffer. Forwarding supplies that depth to a simultaneous load at the same address.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b3c5d6"/></marker>

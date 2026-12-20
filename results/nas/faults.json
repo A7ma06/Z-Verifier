@@ -1,0 +1,9 @@
+{
+  "side_bit": "quote mismatch at 0040000000000000003fffffffc00001",
+  "partial_fields": "quote mismatch at 80400000003fffffffffffffff800000",
+  "drop_partial": "quote mismatch at 80400000003fffffffffffffff800000",
+  "allow_overfill": "status mismatch at 80400000000000000000000000800000",
+  "skip_last": "quote mismatch at 0040000003c000001cc0000001400001",
+  "wrong_bid": "quote mismatch at 00400000118000001a40000002400001",
+  "wrong_ask": "quote mismatch at 00400000000000001900000001400000"
+}

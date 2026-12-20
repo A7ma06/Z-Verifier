@@ -1,0 +1,33 @@
+name: Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: YosysHQ/setup-oss-cad-suite@c7845bc0d335c8076aa22047e85972caa8a916df # v4
+        with:
+          github-token: ${{ github.token }}
+      - run: python3 -m pip install cocotb==2.1.0
+      - name: Bounded properties and simulation regression
+        env:
+          SIM: icarus
+        run: make check
+      - name: NAS-Eng1ne order book and scanner
+        if: success() || failure()
+        run: make nas

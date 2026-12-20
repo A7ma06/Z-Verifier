@@ -24,3 +24,6 @@ results/board/bug?_ram?/
 # Local exports
 docs/*_board_results/
 docs/*_board_results.zip
+
+# Pinned external RTL downloaded by make nas
+hw/nas/

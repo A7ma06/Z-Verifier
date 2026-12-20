@@ -8,11 +8,11 @@ from z_verifier import config
 
 STEP = 10  # smtbmc writes one solver step every 10 time units, clock high at the start
 
-# Trace adapters: which external inputs to pull for each design. Z-Verifier carries a
+# Trace adapters: which external inputs to pull for each design. depth_test carries a
 # fragment payload (addr, depth, tag) instead of one data word.
 ADAPTERS = {
     "fifo": ["rst", "in_valid", "in_data", "out_ready"],
-    "z_verifier": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"],
+    "depth_test": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"],
     "top": ["rst", "in_valid", "in_addr", "in_z", "in_tag", "out_ready"],
 }
 

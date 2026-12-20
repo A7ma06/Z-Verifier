@@ -4,14 +4,14 @@ import random
 import cocotb
 
 import scene
-from test_z_verifier import A, PIXELS, SEED, ZW, cycle, finish, save_frames, send, start, wait_clear
+from test_depth_test import A, PIXELS, SEED, ZW, cycle, finish, save_frames, send, start, wait_clear
 
 DEPTH = int(os.getenv("DEPTH", "4"))
 
 
 @cocotb.test()
 async def fill_during_clear(dut):
-    # The FIFO may fill while Z-Verifier clears; every queued fragment must still come out, in order.
+    # The FIFO may fill while depth_test clears; every queued fragment must still come out, in order.
     b = await start(dut, direct=False)
     frags = [(A + i, 50 + i, i + 3) for i in range(DEPTH)]
     for frag in frags:
@@ -24,7 +24,7 @@ async def fill_during_clear(dut):
 
 @cocotb.test()
 async def scene_through_fifo(dut):
-    # Same scene as the Z-Verifier test, now through the FIFO join with stalls on both sides.
+    # Same scene as the depth_test test, now through the FIFO join with stalls on both sides.
     rng = random.Random(SEED + 1)
     b = await start(dut, direct=False)
     await wait_clear(dut, b)

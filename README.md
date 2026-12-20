@@ -1,30 +1,36 @@
 # Z-Verifier
 
-Z-Verifier is a SystemVerilog verification project built around a FIFO and a [pipelined depth tester](hw/rtl/z_verifier.sv). I use SymbiYosys to find failing input sequences, replay them in cocotb against a Python model, and test the same RTL on a Nexys Video.
+[![Verification](https://github.com/A7ma06/Z-Verifier/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/A7ma06/Z-Verifier/actions/workflows/check.yml)
 
-![A four-entry FIFO feeds Z-Verifier. A forwarding path sends the latest committed depth to a simultaneous read of the same pixel.](docs/datapath.svg)
+Z-Verifier turns JSON test plans into SymbiYosys jobs, classifies each result and records which properties catch each injected fault. For supported designs, it replays counterexamples in cocotb against a Python model.
 
-## The bug that passed on the board
-
-Send depths `100`, `20` and `50` to the same pixel. The nearest fragment wins, so `20` should stay. With forwarding disabled, `50` reads the old value of `100` and passes.
-
-My first UART test missed it. The board finished each request before the next arrived. I added a hold mode to queue the fragments, then released them together so the write of `20` and the read for `50` landed on the same clock edge.
-
-With the fault enabled, **one pixel changed in 5,339 fragments**. Both clean builds matched the model at 100 MHz.
-
-[Board results](docs/board.md) · [Bypass property](verification/formal/z_verifier_z03.sv) · [RTL](hw/rtl/z_verifier.sv)
+[Runner](sw/z_verifier/) · [Example config](configs/depth_test.json) · [Fault matrix](results/formal/faults.csv) · [Verification notes](docs/verification.md)
 
 ## Run the checks
 
-On Linux or WSL, put Yosys, SymbiYosys, Yices, Z3 and Verilator on your path. Use a Python environment with cocotb 2.1.0.
+Use Linux or WSL with OSS CAD Suite on your path and cocotb 2.1.0 installed.
 
 ```sh
-make pilot      # 512 input sequences, Python only
-make check      # bounded checks and cocotb regression
-make proofs     # k-induction
-make plan       # inject faults and replay counterexamples
+make check     # Python pilot, bounded checks and cocotb regression
+make proofs    # k-induction
+make plan      # inject faults and replay failing traces
+make nas       # NAS-Eng1ne order book, parser and best-price scanner
 ```
 
-The [saved formal runs](results/formal/checks.csv) cover 16 properties on reduced configurations. Twelve passed induction. The three top-level properties and the memory-only checker passed bounded checks but remain unproved.
+The [original formal runs](results/formal/checks.csv) cover 16 properties on reduced configurations. Twelve passed induction. The three top-level properties and the memory-only checker passed bounded checks but remain unproved.
 
-[Verification notes](docs/verification.md) · [Formal harnesses](verification/formal/) · [Simulation tests](verification/cocotb/)
+## A stale depth read on the Nexys Video
+
+![A four-entry FIFO feeds the depth tester. Forwarding supplies a simultaneous read with the latest committed depth.](docs/datapath.svg)
+
+Send depths `100`, `20` and `50` to the same pixel. The nearest wins, so `20` should stay. With forwarding disabled, `50` can read the old value of `100` and pass.
+
+My first UART test missed it. Each request finished before the next arrived. I added a hold mode so the write of `20` and the read for `50` landed on the same edge. That changed **one pixel in 5,339 fragments** on the faulty build. Both clean builds matched the model at 100 MHz.
+
+[Board results](docs/board.md) · [Bypass property](verification/formal/depth_test_z03.sv) · [Depth tester](hw/rtl/depth_test.sv)
+
+## NAS-Eng1ne
+
+The [order book test](verification/cocotb/test_nas.py) compared 10,035 completed commands against a Python book. All responses matched. Seven single-line faults each caused a quote or error flag mismatch.
+
+[Results and scope](docs/nas.md) · [Scanner property](verification/formal/nas_bbo.sv) · [Injected faults](results/nas/faults.json)

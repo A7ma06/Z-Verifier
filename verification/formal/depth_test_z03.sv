@@ -1,8 +1,7 @@
 `timescale 1ns/1ps
-// Checker C (extra): a weak observer that only compares the depth memory with a shadow,
-// like checking the final depth buffer. It never looks at a verdict, so a fault that
-// changes decisions without changing stored depths can slip past it.
-module z_verifier_memory #(
+// Z03 Bypass: a load on the same edge as a committed write to its address must use the
+// just-committed depth. Target fault: stale.
+module depth_test_z03 #(
     parameter integer PIXELS = 4,
     parameter integer ZW     = 3,
     parameter integer TW     = 2,
@@ -28,7 +27,7 @@ module z_verifier_memory #(
     logic [TW-1:0]        out_tag;
     logic [PIXELS*ZW-1:0] f_mem;
 
-    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
+    depth_test #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(in_valid), .in_ready(in_ready), .in_addr(in_addr), .in_z(in_z), .in_tag(in_tag),
         .out_valid(out_valid), .out_ready(out_ready), .out_addr(out_addr), .out_z(out_z),
@@ -49,55 +48,40 @@ module z_verifier_memory #(
         a_range: assume(in_addr < PIXELS);
     end
 
-    // Reference for the one pending fragment, fed only from accepted inputs.
-    logic          ref_valid;
-    logic [AW-1:0] ref_addr;
-    logic [ZW-1:0] ref_z;
-    logic [TW-1:0] ref_tag;
+    // Remember a load that landed on the edge of a committed write to the same address.
+    logic          byp;
+    logic [ZW-1:0] byp_z;
     always_ff @(posedge clk) begin
         if (rst) begin
-            ref_valid <= 1'b0;
+            byp <= 1'b0;
         end else if (load) begin
-            ref_valid <= 1'b1;
+            byp   <= fire && out_pass && in_addr == out_addr;
+            byp_z <= out_z;
         end else if (fire) begin
-            ref_valid <= 1'b0;
+            byp <= 1'b0;
         end
     end
+
+    // When that fragment retires, its verdict must use the committed depth.
     always_ff @(posedge clk) begin
-        if (load) begin
-            ref_addr <= in_addr;
-            ref_z    <= in_z;
-            ref_tag  <= in_tag;
+        if (seen && !rst && fire && byp) begin
+            z03_bypass: assert(out_pass == (out_z < byp_z));
         end
     end
 
-    // expected depth for every pixel, updated only when the reference expects a pass
-    logic [ZW-1:0] shadow [PIXELS];
-    always_ff @(posedge clk) begin
-        if (rst) begin
-            for (int i = 0; i < PIXELS; i++) begin
-                shadow[i] <= FAR;
-            end
-        end else if (fire && ref_valid && ref_z < shadow[ref_addr]) begin
-            shadow[ref_addr] <= ref_z;
-        end
-    end
-
-    // Once cleared, every RAM word must equal its shadow; nothing else is observed.
-    generate
-        for (genvar i = 0; i < PIXELS; i++) begin : g_mem
-            always_ff @(posedge clk) begin
-                if (seen && !rst && !clearing) begin
-                    zc_mem: assert(f_mem[i*ZW +: ZW] == shadow[i]);
-                end
-            end
-        end
-    endgenerate
-
-    // A passing retirement must be reachable, or the memory never changed at all.
+    // The losing case (the 50 after 20) must be reachable.
     always_ff @(posedge clk) begin
         if (seen && !rst) begin
-            zc_c_write: cover(fire && ref_valid && ref_z < shadow[ref_addr]);
+            z03_c_hazard: cover(fire && byp && !out_pass);
         end
     end
+
+`ifdef INVARIANTS
+    // Proof helper: a remembered bypass is still in the slot with the committed depth latched.
+    always_ff @(posedge clk) begin
+        if (seen && !rst && byp) begin
+            z03_inv_old: assert(out_valid && f_old == byp_z);
+        end
+    end
+`endif
 endmodule

@@ -21,6 +21,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("run", help="run every check in one config")
     p.add_argument("config")
+    p.add_argument("--require-pass", action="store_true", help="exit nonzero on any inconclusive or failing job")
     p.add_argument("--task", choices=list(config.TASKS))
     p.add_argument("--variant")
     p.add_argument("--check", action="append")
@@ -37,8 +38,12 @@ def main():
     args = ap.parse_args()
 
     if args.cmd == "run":
-        run(config.load(args.config, task=args.task, variant=args.variant, checks=args.check,
-                        depth=args.depth, invariants=args.invariants))
+        cfg = config.load(args.config, task=args.task, variant=args.variant, checks=args.check,
+                          depth=args.depth, invariants=args.invariants)
+        records = run(cfg)
+        expected = {"bounded": "bounded_pass", "proof": "proved", "witness": "cover_reached"}
+        if args.require_pass and (not records or any(r["outcome"] != expected[cfg["task"]] for r in records)):
+            raise SystemExit(1)
     elif args.cmd == "plan":
         study.matrix(args.spec)
     elif args.cmd == "replay":

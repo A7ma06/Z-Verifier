@@ -81,7 +81,10 @@ module uart_rx #(
         next_state = state;
         case (state)
             IDLE:    if (!line) next_state = START;
-            START:   if (half) next_state = line ? IDLE : BITS;
+            START:   if (half) begin
+                if (line) next_state = IDLE;
+                else next_state = BITS;
+            end
             BITS:    if (full && bit_i == 3'd7) next_state = STOP;
             STOP:    if (full) next_state = IDLE;
             default: next_state = IDLE;

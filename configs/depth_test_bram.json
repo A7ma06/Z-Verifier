@@ -1,5 +1,5 @@
 {
-    "design": "z_verifier", "top": "z_verifier_formal", "task": "bounded",
+    "design": "depth_test", "top": "depth_test_formal", "task": "bounded",
     "depth": 20, "engine": "smtbmc yices", "timeout_s": 60,
     "parameters": {"PIXELS": 4, "ZW": 3, "TW": 2, "RAM": 1},
     "checks": ["Z01", "Z02", "Z03", "ZA", "ZB"], "variant": "clean",

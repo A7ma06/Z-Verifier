@@ -4,14 +4,14 @@
 
 ```sh
 export PYTHONPATH=sw
-python3 -m z_verifier run configs/z_verifier.json --check Z03 --variant stale
-python3 verification/cocotb/run.py z_verifier --test hazard_100_20_50
-python3 verification/cocotb/run.py z_verifier --bug 1 --test hazard_100_20_50
+python3 -m z_verifier run configs/depth_test.json --check Z03 --variant stale
+python3 verification/cocotb/run.py depth_test --test hazard_100_20_50
+python3 verification/cocotb/run.py depth_test --bug 1 --test hazard_100_20_50
 ```
 
 The first command after setup should find a counterexample. The clean simulation should pass and the last command should fail. To replay the solver's exact inputs, run `python3 -m z_verifier replay results/runs/<run_dir> --sim` with the directory from the new report.
 
-In the [clean trace](../results/frames/hazard_trace_bug0.csv), the third load sees 20. In the [faulty trace](../results/frames/hazard_trace_bug1.csv), it sees 100. The [bypass property](../verification/formal/z_verifier_z03.sv) checks that a new load sees a simultaneous write to its address.
+In the [clean trace](../results/frames/hazard_trace_bug0.csv), the third load sees 20. In the [faulty trace](../results/frames/hazard_trace_bug1.csv), it sees 100. The [bypass property](../verification/formal/depth_test_z03.sv) checks that a new load sees a simultaneous write to its address.
 
 ## What the checks observe
 

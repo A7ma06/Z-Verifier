@@ -1,8 +1,7 @@
 `timescale 1ns/1ps
-// Checker B: one arbitrary pixel chosen with anyconst. Verdicts are checked only
-// for that pixel, but payload order and every physical write are checked for all traffic, so
-// corruption elsewhere cannot hide behind the selection.
-module z_verifier_pixel #(
+// Checker A: a full reference memory. Every retirement is compared on payload,
+// verdict and the expected RAM write.
+module depth_test_full #(
     parameter integer PIXELS = 4,
     parameter integer ZW     = 3,
     parameter integer TW     = 2,
@@ -28,7 +27,7 @@ module z_verifier_pixel #(
     logic [TW-1:0]        out_tag;
     logic [PIXELS*ZW-1:0] f_mem;
 
-    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
+    depth_test #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(in_valid), .in_ready(in_ready), .in_addr(in_addr), .in_z(in_z), .in_tag(in_tag),
         .out_valid(out_valid), .out_ready(out_ready), .out_addr(out_addr), .out_z(out_z),
@@ -71,63 +70,69 @@ module z_verifier_pixel #(
         end
     end
 
-    // One arbitrary pixel, fixed for the whole trace, and the depth it should hold.
-    (* anyconst *) logic [AW-1:0] track;
-    logic [ZW-1:0] track_z;
+    // expected depth for every pixel, updated only when the reference expects a pass
+    logic [ZW-1:0] shadow [PIXELS];
     logic          expect_pass;
-    assign expect_pass = ref_z < track_z;
+    assign expect_pass = ref_z < shadow[ref_addr];
     always_ff @(posedge clk) begin
         if (rst) begin
-            track_z <= FAR;
-        end else if (fire && ref_valid && ref_addr == track && expect_pass) begin
-            track_z <= ref_z;
+            for (int i = 0; i < PIXELS; i++) begin
+                shadow[i] <= FAR;
+            end
+        end else if (fire && ref_valid && expect_pass) begin
+            shadow[ref_addr] <= ref_z;
         end
     end
-    always_ff @(posedge clk) begin
-        a_track: assume(track < PIXELS);
-    end
 
-    // Tag order for all traffic, verdict for the tracked pixel, and writes tied to retirements.
+    // Each response: something pending, in order, strict LESS, and the matching write.
     always_ff @(posedge clk) begin
         if (seen && !rst && fire) begin
-            zb_some: assert(ref_valid);
+            za_some: assert(ref_valid);
             if (ref_valid) begin
-                zb_payload: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
-            end
-            if (ref_valid && ref_addr == track) begin
-                zb_depth: assert(out_pass == expect_pass);
-                zb_write: assert(wr_en == expect_pass);
+                za_payload: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
+                za_depth:   assert(out_pass == expect_pass);
             end
         end
-        if (seen && !rst && !clearing && wr_en) begin
-            zb_write_at: assert(fire && wr_addr == out_addr && wr_z == out_z);
+        if (seen && !rst && !clearing) begin
+            za_write: assert(wr_en == (fire && ref_valid && expect_pass));
+            if (wr_en) begin
+                za_write_at: assert(wr_addr == ref_addr && wr_z == ref_z);
+            end
         end
     end
 
-    // The tracked pixel must be hit twice, so its second verdict depends on the first.
+    // A fragment that beats a depth already written must be reachable.
     always_ff @(posedge clk) begin
         if (seen && !rst) begin
-            zb_c_second_hit: cover(fire && ref_valid && ref_addr == track && track_z != FAR);
+            za_c_overwrite: cover(fire && ref_valid && expect_pass && shadow[ref_addr] != FAR);
         end
     end
 
 `ifdef INVARIANTS
-    // Proof helpers: the pending slot matches the reference, nothing is pending during a clear,
-    // and the RAM word and latched old depth for the tracked pixel agree with track_z.
+    // Proof helpers: slot matches the reference, and every RAM word matches its shadow once cleared.
     always_ff @(posedge clk) begin
         if (seen && !rst) begin
-            zb_inv_slot:  assert(out_valid == ref_valid);
-            zb_inv_clear: assert(!clearing || (!out_valid && track_z == FAR));
+            za_inv_slot:  assert(out_valid == ref_valid);
+            za_inv_clear: assert(!clearing || !out_valid);
             if (ref_valid) begin
-                zb_inv_data: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
-            end
-            if (ref_valid && ref_addr == track) begin
-                zb_inv_old: assert(f_old == track_z);
-            end
-            if (!clearing || track < f_clear_addr) begin
-                zb_inv_mem: assert(f_mem[track*ZW +: ZW] == track_z);
+                za_inv_data: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
+                za_inv_old:  assert(f_old == shadow[ref_addr]);
             end
         end
     end
+    generate
+        for (genvar i = 0; i < PIXELS; i++) begin : g_inv
+            always_ff @(posedge clk) begin
+                if (seen && !rst) begin
+                    if (clearing) begin
+                        za_inv_far: assert(shadow[i] == FAR);
+                    end
+                    if (!clearing || i < f_clear_addr) begin
+                        za_inv_mem: assert(f_mem[i*ZW +: ZW] == shadow[i]);
+                    end
+                end
+            end
+        end
+    endgenerate
 `endif
 endmodule

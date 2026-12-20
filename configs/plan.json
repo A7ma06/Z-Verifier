@@ -6,13 +6,13 @@
             "config": "configs/fifo.json"
         },
         {
-            "config": "configs/z_verifier.json"
+            "config": "configs/depth_test.json"
         },
         {
-            "config": "configs/z_verifier_checkers.json"
+            "config": "configs/depth_test_checkers.json"
         },
         {
-            "config": "configs/z_verifier_bram.json"
+            "config": "configs/depth_test_bram.json"
         },
         {
             "config": "configs/top_join.json"

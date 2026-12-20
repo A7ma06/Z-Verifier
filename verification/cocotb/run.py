@@ -14,32 +14,37 @@ OUT = ROOT / "results" / "sim"
 sys.path[:0] = [str(ROOT / "sw" / "models"), str(ROOT / "sw" / "board"), str(HERE)]  # the runner hands sys.path to the simulator
 
 # Default sizes for simulation; formal uses the small sizes in configs/.
-BOARD = ["hw/rtl/fifo.sv", "hw/rtl/z_verifier.sv", "hw/rtl/top.sv",
+BOARD = ["hw/rtl/fifo.sv", "hw/rtl/depth_test.sv", "hw/rtl/top.sv",
          "hw/board/uart_rx.sv", "hw/board/uart_tx.sv", "hw/board/board_top.sv"]
+NAS = [f"hw/nas/{block}.sv" for block in
+       ("message_parser", "order_store", "order_manager", "bbo_engine", "market_top")]
 DESIGNS = {
+    "nas": {"rtl": NAS, "params": {"DEPTH": 16}, "top": "market_top"},
+    "nas_parser": {"rtl": NAS[:1], "params": {"REGISTER_OUTPUTS": 1}, "top": "message_parser"},
+    "nas_comb": {"rtl": NAS[:1], "params": {"REGISTER_OUTPUTS": 0}, "top": "message_parser"},
     "fifo":    {"rtl": ["hw/rtl/fifo.sv"], "params": {"DEPTH": 4, "WIDTH": 8}},
-    "z_verifier":  {"rtl": ["hw/rtl/z_verifier.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8}},
-    "top":     {"rtl": ["hw/rtl/fifo.sv", "hw/rtl/z_verifier.sv", "hw/rtl/top.sv"],
+    "depth_test":  {"rtl": ["hw/rtl/depth_test.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8}},
+    "top":     {"rtl": ["hw/rtl/fifo.sv", "hw/rtl/depth_test.sv", "hw/rtl/top.sv"],
                 "params": {"PIXELS": 4096, "ZW": 16, "TW": 8, "DEPTH": 4}},
-    "z_verifier_bram": {"rtl": ["hw/rtl/z_verifier.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8, "RAM": 1},
-                    "top": "z_verifier"},
+    "depth_test_bram": {"rtl": ["hw/rtl/depth_test.sv"], "params": {"PIXELS": 4096, "ZW": 16, "TW": 8, "RAM": 1},
+                    "top": "depth_test"},
     "board":   {"rtl": BOARD, "params": {"CLKS_PER_BIT": 100, "RAM": 0}, "top": "board_top"},
     "board_bram": {"rtl": BOARD, "params": {"CLKS_PER_BIT": 100, "RAM": 1}, "top": "board_top"},
     "skid":    {"rtl": ["hw/rtl/skid_buffer.sv"], "params": {"WIDTH": 8}, "top": "skid_buffer"},
     "arbiter": {"rtl": ["hw/rtl/rr_arbiter.sv"], "params": {"N": 4}, "top": "rr_arbiter"},
 }
-SVA = {"fifo": "verification/sva/fifo_sva.sv", "z_verifier": "verification/sva/z_verifier_sva.sv"}
+SVA = {"fifo": "verification/sva/fifo_sva.sv", "depth_test": "verification/sva/depth_test_sva.sv"}
 
 # The regression: each test must pass on the clean design and fail on its bug.
 REGRESS = [
     ("fifo", "test_fifo", 0, "pass"), ("fifo", "test_fifo", 1, "fail"),
     ("fifo", "test_fifo", 2, "fail"), ("fifo", "test_fifo", 3, "fail"), ("fifo", "test_fifo", 4, "fail"),
-    ("z_verifier", "test_z_verifier", 0, "pass"), ("z_verifier", "test_z_verifier", 1, "fail"),
-    ("z_verifier", "test_z_verifier", 2, "fail"), ("z_verifier", "test_z_verifier", 3, "fail"),
-    ("z_verifier", "test_z_verifier", 4, "fail"), ("z_verifier", "test_z_verifier", 5, "fail"),
-    ("z_verifier", "test_z_verifier", 6, "fail"), ("z_verifier", "test_z_verifier", 7, "fail"),
+    ("depth_test", "test_depth_test", 0, "pass"), ("depth_test", "test_depth_test", 1, "fail"),
+    ("depth_test", "test_depth_test", 2, "fail"), ("depth_test", "test_depth_test", 3, "fail"),
+    ("depth_test", "test_depth_test", 4, "fail"), ("depth_test", "test_depth_test", 5, "fail"),
+    ("depth_test", "test_depth_test", 6, "fail"), ("depth_test", "test_depth_test", 7, "fail"),
     ("top", "test_top", 0, "pass"), ("top", "test_top", 1, "fail"),
-    ("z_verifier_bram", "test_z_verifier", 0, "pass"), ("z_verifier_bram", "test_z_verifier", 1, "fail"),
+    ("depth_test_bram", "test_depth_test", 0, "pass"), ("depth_test_bram", "test_depth_test", 1, "fail"),
     ("board", "test_board", 0, "pass"), ("board", "test_board", 1, "fail"),
     ("board_bram", "test_board", 0, "pass"), ("board_bram", "test_board", 1, "fail"),
 ]
@@ -48,14 +53,18 @@ REGRESS_ONE = [("board", "test_board", 1, "pass", "hazard_free_hides_bug"),
                ("board_bram", "test_board", 1, "pass", "hazard_free_hides_bug")]
 # Concurrent SVA copies bound into the RTL (Verilator only): quiet on clean, firing on the bug.
 REGRESS_SVA = [("fifo", "test_fifo", 0, "pass"), ("fifo", "test_fifo", 4, "fail"),
-               ("z_verifier", "test_z_verifier", 0, "pass"), ("z_verifier", "test_z_verifier", 4, "fail")]
+               ("depth_test", "test_depth_test", 0, "pass"), ("depth_test", "test_depth_test", 4, "fail")]
 
 
 def sim(design, module, params=None, bug=0, env=None, sva=False, testcase=None, waves=False):
     # Build once per design, parameter set and simulator, then run one test module.
     info = DESIGNS[design]
     params = dict(params or info["params"])
-    params["BUG"] = bug
+    if info.get("top") in ("message_parser", "market_top"):
+        if bug:
+            raise ValueError("NAS-Eng1ne RTL has no BUG parameter")
+    else:
+        params["BUG"] = bug
     sources = [ROOT / f for f in info["rtl"]] + ([ROOT / SVA[design]] if sva else [])
     key = hashlib.sha1(json.dumps([SIM, design, params, sva]).encode()).hexdigest()[:8]
     build = OUT / "build" / f"{design}-{key}"
@@ -70,8 +79,15 @@ def sim(design, module, params=None, bug=0, env=None, sva=False, testcase=None, 
                           test_dir=build, extra_env=tests_env, testcase=testcase, waves=waves,
                           results_xml=f"{module}-bug{bug}.xml", log_file=build / f"{module}-bug{bug}.log")
     except RuntimeError:
-        return 1, 1  # the simulator died before writing results: count it as a failure
-    return get_results(Path(xml))
+        # Only an intentional bound assertion may terminate before JUnit is written.
+        log = (build / f"{module}-bug{bug}.log").read_text(errors="replace")
+        if sva and bug and "Assertion failed" in log:
+            return 1, 1
+        raise
+    tests, fails = get_results(Path(xml))
+    if not tests:
+        raise RuntimeError(f"No tests ran for {module} ({testcase})")
+    return tests, fails
 
 
 def regress():

@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
-// Z01 Depth: for a tracked pixel, a fragment passes exactly when its depth is strictly
-// smaller than the depth the pixel should hold. Target faults: tie, stale, alias, broad_bypass.
-module z_verifier_z01 #(
+// Checker B: one arbitrary pixel chosen with anyconst. Verdicts are checked only
+// for that pixel, but payload order and every physical write are checked for all traffic, so
+// corruption elsewhere cannot hide behind the selection.
+module depth_test_pixel #(
     parameter integer PIXELS = 4,
     parameter integer ZW     = 3,
     parameter integer TW     = 2,
@@ -27,7 +28,7 @@ module z_verifier_z01 #(
     logic [TW-1:0]        out_tag;
     logic [PIXELS*ZW-1:0] f_mem;
 
-    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
+    depth_test #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(in_valid), .in_ready(in_ready), .in_addr(in_addr), .in_z(in_z), .in_tag(in_tag),
         .out_valid(out_valid), .out_ready(out_ready), .out_addr(out_addr), .out_z(out_z),
@@ -86,17 +87,27 @@ module z_verifier_z01 #(
         a_track: assume(track < PIXELS);
     end
 
-    // The verdict for the tracked pixel follows strict LESS against the reference depth.
+    // Tag order for all traffic, verdict for the tracked pixel, and writes tied to retirements.
     always_ff @(posedge clk) begin
-        if (seen && !rst && fire && ref_valid && ref_addr == track) begin
-            z01_depth: assert(out_pass == expect_pass);
+        if (seen && !rst && fire) begin
+            zb_some: assert(ref_valid);
+            if (ref_valid) begin
+                zb_payload: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
+            end
+            if (ref_valid && ref_addr == track) begin
+                zb_depth: assert(out_pass == expect_pass);
+                zb_write: assert(wr_en == expect_pass);
+            end
+        end
+        if (seen && !rst && !clearing && wr_en) begin
+            zb_write_at: assert(fire && wr_addr == out_addr && wr_z == out_z);
         end
     end
 
-    // A tie after an earlier winner must be reachable, or the tie rule was never tested.
+    // The tracked pixel must be hit twice, so its second verdict depends on the first.
     always_ff @(posedge clk) begin
         if (seen && !rst) begin
-            z01_c_tie: cover(fire && ref_valid && ref_addr == track && ref_z == track_z && track_z != FAR);
+            zb_c_second_hit: cover(fire && ref_valid && ref_addr == track && track_z != FAR);
         end
     end
 
@@ -105,16 +116,16 @@ module z_verifier_z01 #(
     // and the RAM word and latched old depth for the tracked pixel agree with track_z.
     always_ff @(posedge clk) begin
         if (seen && !rst) begin
-            z01_inv_slot:  assert(out_valid == ref_valid);
-            z01_inv_clear: assert(!clearing || (!out_valid && track_z == FAR));
+            zb_inv_slot:  assert(out_valid == ref_valid);
+            zb_inv_clear: assert(!clearing || (!out_valid && track_z == FAR));
             if (ref_valid) begin
-                z01_inv_data: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
+                zb_inv_data: assert(out_addr == ref_addr && out_z == ref_z && out_tag == ref_tag);
             end
             if (ref_valid && ref_addr == track) begin
-                z01_inv_old: assert(f_old == track_z);
+                zb_inv_old: assert(f_old == track_z);
             end
             if (!clearing || track < f_clear_addr) begin
-                z01_inv_mem: assert(f_mem[track*ZW +: ZW] == track_z);
+                zb_inv_mem: assert(f_mem[track*ZW +: ZW] == track_z);
             end
         end
     end

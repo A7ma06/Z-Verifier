@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
-// Z03 Bypass: a load on the same edge as a committed write to its address must use the
-// just-committed depth. Target fault: stale.
-module z_verifier_z03 #(
+// Z02 Write: after clearing, the RAM is written exactly on a passing retirement, at its
+// address and with its depth. Target faults: stall_write, wrong_addr.
+module depth_test_z02 #(
     parameter integer PIXELS = 4,
     parameter integer ZW     = 3,
     parameter integer TW     = 2,
@@ -27,7 +27,7 @@ module z_verifier_z03 #(
     logic [TW-1:0]        out_tag;
     logic [PIXELS*ZW-1:0] f_mem;
 
-    z_verifier #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
+    depth_test #(.PIXELS(PIXELS), .ZW(ZW), .TW(TW), .RAM(RAM), .BUG(BUG)) dut (
         .clk(clk), .rst(rst),
         .in_valid(in_valid), .in_ready(in_ready), .in_addr(in_addr), .in_z(in_z), .in_tag(in_tag),
         .out_valid(out_valid), .out_ready(out_ready), .out_addr(out_addr), .out_z(out_z),
@@ -48,40 +48,22 @@ module z_verifier_z03 #(
         a_range: assume(in_addr < PIXELS);
     end
 
-    // Remember a load that landed on the edge of a committed write to the same address.
-    logic          byp;
-    logic [ZW-1:0] byp_z;
+    // Write port against the response port: same event, same address, same depth.
     always_ff @(posedge clk) begin
-        if (rst) begin
-            byp <= 1'b0;
-        end else if (load) begin
-            byp   <= fire && out_pass && in_addr == out_addr;
-            byp_z <= out_z;
-        end else if (fire) begin
-            byp <= 1'b0;
+        if (seen && !rst && !clearing) begin
+            z02_when: assert(wr_en == (fire && out_pass));
+            if (wr_en) begin
+                z02_where: assert(wr_addr == out_addr);
+                z02_what:  assert(wr_z == out_z);
+            end
         end
     end
 
-    // When that fragment retires, its verdict must use the committed depth.
-    always_ff @(posedge clk) begin
-        if (seen && !rst && fire && byp) begin
-            z03_bypass: assert(out_pass == (out_z < byp_z));
-        end
-    end
-
-    // The losing case (the 50 after 20) must be reachable.
+    // A passing response that stalls first must be reachable, or the stall case was never tried.
     always_ff @(posedge clk) begin
         if (seen && !rst) begin
-            z03_c_hazard: cover(fire && byp && !out_pass);
+            z02_c_stall_pass: cover(out_valid && !out_ready && out_pass);
+            z02_c_commit:     cover(fire && out_pass);
         end
     end
-
-`ifdef INVARIANTS
-    // Proof helper: a remembered bypass is still in the slot with the committed depth latched.
-    always_ff @(posedge clk) begin
-        if (seen && !rst && byp) begin
-            z03_inv_old: assert(out_valid && f_old == byp_z);
-        end
-    end
-`endif
 endmodule

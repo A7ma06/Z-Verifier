@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// T02 Reset: reset flushes pending work, clearing blocks transfers into Z-Verifier, and the
+// T02 Reset: reset flushes pending work, clearing blocks transfers into depth_test, and the
 // first read of a pixel after the clear sees maximum depth. Target fault: keep_valid.
 module top_t02 #(
     parameter integer PIXELS = 4,

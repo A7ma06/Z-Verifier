@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module z_verifier #(
+module depth_test #(
     parameter integer PIXELS = 4096,
     parameter integer ZW     = 16,
     parameter integer TW     = 8,

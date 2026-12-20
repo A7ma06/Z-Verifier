@@ -1,0 +1,5 @@
+{
+    "design": "nas_bbo", "top": "nas_formal", "task": "bounded",
+    "depth": 22, "engine": "smtbmc yices", "timeout_s": 90,
+    "parameters": {"DEPTH": 16}, "checks": ["N01"]
+}
